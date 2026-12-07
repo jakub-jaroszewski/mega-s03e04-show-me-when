@@ -20,16 +20,22 @@
       <ul data-testid="incident-list" class="list" aria-label="Incidents" hidden></ul>
       <template id="incident-template">
         <li data-testid="incident-row" class="row">
-          <span class="id"></span>
+          <button type="button" class="id"></button>
           <span class="sev"></span>
           <span class="what"></span>
           <time></time>
-          <span class="actions">
-            <button type="button" data-testid="ack">Ack</button>
-            <span class="ack-error" role="status"></span>
-          </span>
+          <span class="actions"></span>
         </li>
       </template>
+      <aside data-testid="incident-panel" class="incident-panel" aria-labelledby="incident-title" hidden>
+        <div class="panel-header">
+          <h2 id="incident-title" tabindex="-1"></h2>
+          <button id="close-panel" type="button">Close</button>
+        </div>
+        <p id="incident-details"></p>
+        <button type="button" data-testid="panel-ack">Ack</button>
+        <p id="panel-status" role="status"></p>
+      </aside>
     </main>
     <footer>Build <code data-testid="build-sha">__BUILD_SHA__</code></footer>
   </body>
