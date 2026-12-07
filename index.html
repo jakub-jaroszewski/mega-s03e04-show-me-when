@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="build" content="6ce89ba1e21464f15ad60c827c82255d83901aad" />
+    <meta name="build" content="86794609da193c6e7c1fc5aaea7f95d60d76e959" />
     <title>sched-prod · incidents</title>
     <link rel="stylesheet" href="style.css" />
     <script type="module" src="app.js"></script>
@@ -20,17 +20,23 @@
       <ul data-testid="incident-list" class="list" aria-label="Incidents" hidden></ul>
       <template id="incident-template">
         <li data-testid="incident-row" class="row">
-          <span class="id"></span>
+          <button type="button" class="id"></button>
           <span class="sev"></span>
           <span class="what"></span>
           <time></time>
-          <span class="actions">
-            <button type="button" data-testid="ack">Ack</button>
-            <span class="ack-error" role="status"></span>
-          </span>
+          <span class="actions"></span>
         </li>
       </template>
+      <aside data-testid="incident-panel" class="incident-panel" aria-labelledby="incident-title" hidden>
+        <div class="panel-header">
+          <h2 id="incident-title" tabindex="-1"></h2>
+          <button id="close-panel" type="button">Close</button>
+        </div>
+        <p id="incident-details"></p>
+        <button type="button" data-testid="panel-ack">Ack</button>
+        <p id="panel-status" role="status"></p>
+      </aside>
     </main>
-    <footer>Build <code data-testid="build-sha">6ce89ba1e21464f15ad60c827c82255d83901aad</code></footer>
+    <footer>Build <code data-testid="build-sha">86794609da193c6e7c1fc5aaea7f95d60d76e959</code></footer>
   </body>
 </html>

@@ -5,6 +5,11 @@ const loader = document.querySelector('[data-testid="loader"]');
 const empty = document.querySelector('[data-testid="empty"]');
 const status = document.querySelector('#status');
 const template = document.querySelector('#incident-template');
+const panel = document.querySelector('[data-testid="incident-panel"]');
+const panelTitle = panel.querySelector('#incident-title');
+const panelDetails = panel.querySelector('#incident-details');
+const panelAck = panel.querySelector('[data-testid="panel-ack"]');
+const panelStatus = panel.querySelector('#panel-status');
 const rows = new Map();
 const acknowledgements = new Set();
 const pending = new Set();
@@ -16,26 +21,21 @@ const localDate = new Intl.DateTimeFormat(europeanRegions.has(region) ? 'en-GB' 
 const localTime = new Intl.DateTimeFormat(locale, { hour: '2-digit', minute: '2-digit' });
 
 function showAcknowledgement(row, id) {
-  const button = row.querySelector('button');
-  if (!button) return;
-  if (acknowledgements.has(id)) {
-    const mark = document.createElement('span');
-    mark.dataset.testid = 'acked';
-    mark.className = 'acked';
-    mark.textContent = 'Acked';
-    button.replaceWith(mark);
-    return;
-  }
-  const sending = pending.has(id);
-  button.disabled = sending;
-  button.textContent = sending ? 'Sending…' : 'Ack';
+  if (!acknowledgements.has(id) || row.querySelector('[data-testid="acked"]')) return;
+  const mark = document.createElement('span');
+  mark.dataset.testid = 'acked';
+  mark.className = 'acked';
+  mark.textContent = 'Acked';
+  row.querySelector('.actions').append(mark);
 }
 
 function updateRow(row, incident) {
   const { id, severity, service, region, summary, openedAt } = incident;
   row.className = `row ${severity}`;
   row.dataset.id = id;
-  row.querySelector('.id').textContent = id;
+  const openButton = row.querySelector('.id');
+  openButton.textContent = id;
+  openButton.setAttribute('aria-label', `Open incident ${id}`);
   row.querySelector('.sev').textContent = severity;
   row.querySelector('.what').textContent = `${service} · ${region} · ${summary}`;
   const time = row.querySelector('time');
@@ -70,25 +70,58 @@ function render(incidents) {
   list.hidden = sorted.length === 0;
 }
 
-list.addEventListener('click', async (event) => {
-  const button = event.target.closest('[data-testid="ack"]');
-  if (!button) return;
-  const row = button.closest('[data-testid="incident-row"]');
+function updatePanel(id, error = '') {
+  if (panel.dataset.id !== id) return;
+  const acked = acknowledgements.has(id);
+  const sending = pending.has(id);
+  panelAck.hidden = acked;
+  panelAck.disabled = sending;
+  panelAck.textContent = sending ? 'Sending…' : 'Ack';
+  panelStatus.textContent = acked ? 'Acked' : error;
+}
+
+list.addEventListener('click', (event) => {
+  const row = event.target.closest('[data-testid="incident-row"]');
+  if (!row) return;
   const { id } = row.dataset;
+  panel.dataset.id = id;
+  panelTitle.textContent = id;
+  panelDetails.textContent = row.querySelector('.what').textContent;
+  panel.hidden = false;
+  updatePanel(id);
+  panelTitle.focus();
+});
+
+function closePanel() {
+  const { id } = panel.dataset;
+  panel.hidden = true;
+  delete panel.dataset.id;
+  rows.get(id)?.querySelector('.id').focus();
+}
+
+panel.querySelector('#close-panel').addEventListener('click', closePanel);
+panel.addEventListener('keydown', (event) => {
+  if (event.key === 'Escape') closePanel();
+});
+
+panelAck.addEventListener('click', async () => {
+  const { id } = panel.dataset;
+  if (!id) return;
   if (pending.has(id) || acknowledgements.has(id)) return;
   pending.add(id);
-  showAcknowledgement(row, id);
-  row.querySelector('.ack-error').textContent = '';
+  updatePanel(id);
+  let error = '';
   try {
     await ack(id);
     acknowledgements.add(id);
+    const row = rows.get(id);
+    if (row) showAcknowledgement(row, id);
   } catch {
-    const currentRow = rows.get(id);
-    if (currentRow) currentRow.querySelector('.ack-error').textContent = 'Ack failed. Try again.';
+    error = 'Ack failed. Try again.';
   } finally {
     pending.delete(id);
-    const currentRow = rows.get(id);
-    if (currentRow) showAcknowledgement(currentRow, id);
+    updatePanel(id, error);
+    if (panel.dataset.id === id && acknowledgements.has(id)) panelTitle.focus();
   }
 });
 
