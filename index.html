@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="build" content="6ce89ba1e21464f15ad60c827c82255d83901aad" />
+    <title>sched-prod · incidents</title>
+    <link rel="stylesheet" href="style.css" />
+    <script type="module" src="app.js"></script>
+  </head>
+  <body>
+    <header>
+      <h1>incidents</h1>
+      <p class="sub">sched-prod · tonight</p>
+    </header>
+    <main data-testid="board">
+      <p data-testid="loader" role="status">Loading incidents…</p>
+      <p id="status" role="status"></p>
+      <p data-testid="empty" hidden>No incidents.</p>
+      <ul data-testid="incident-list" class="list" aria-label="Incidents" hidden></ul>
+      <template id="incident-template">
+        <li data-testid="incident-row" class="row">
+          <span class="id"></span>
+          <span class="sev"></span>
+          <span class="what"></span>
+          <time></time>
+          <span class="actions">
+            <button type="button" data-testid="ack">Ack</button>
+            <span class="ack-error" role="status"></span>
+          </span>
+        </li>
+      </template>
+    </main>
+    <footer>Build <code data-testid="build-sha">6ce89ba1e21464f15ad60c827c82255d83901aad</code></footer>
+  </body>
+</html>
